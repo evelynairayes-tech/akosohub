@@ -1,0 +1,335 @@
+{
+  "entities": {
+    "tenants": {
+      "title": "Tenant",
+      "description": "A business entity in the multi-tenant system.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the company." },
+        "logo": { "type": "string", "description": "URL to the company logo." },
+        "primaryColor": { "type": "string", "description": "Primary theme color." },
+        "theme": { "type": "string", "description": "Theme identifier (light, dark, skypeck)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "ownerId": { "type": "string", "description": "UID of the tenant admin." },
+        "subscription": { 
+          "type": "object",
+          "properties": {
+            "plan": { "type": "string", "enum": ["basic", "pro", "enterprise"] },
+            "status": { "type": "string", "enum": ["active", "suspended", "past_due"] },
+            "billingCycle": { "type": "string", "enum": ["monthly", "yearly"] },
+            "nextBillingDate": { "type": "string", "format": "date-time" }
+          }
+        },
+        "settings": { "type": "object" }
+      },
+      "required": ["name", "ownerId"]
+    },
+    "users": {
+      "title": "User",
+      "description": "A user profile within a tenant.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "description": "Reference to a role ID or a legacy role string." },
+        "roleId": { "type": "string", "description": "Reference to the roles collection." },
+        "tenantId": { "type": "string" },
+        "tenantIds": { "type": "array", "items": { "type": "string" } },
+        "activeTenantId": { "type": "string" },
+        "name": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "onboarding": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["email", "role", "tenantId"]
+    },
+    "projects": {
+      "title": "Project",
+      "description": "A project managed by a tenant.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "ongoing", "completed"] },
+        "tenantId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "templateId": { "type": "string", "description": "ID of the template used to create this project." },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "assignedStaff": { "type": "array", "items": { "type": "string" } },
+        "type": { "type": "string", "enum": ["solar", "nafdac", "web_dev", "app_dev", "other"] }
+      },
+      "required": ["name", "status", "tenantId"]
+    },
+    "tasks": {
+      "title": "Task",
+      "description": "A task within a project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] },
+        "assignedTo": { "type": "string" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "tenantId", "title", "status"]
+    },
+    "social_posts": {
+      "title": "Social Media Post",
+      "description": "A scheduled social media post.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "userId": { "type": "string" },
+        "content": { "type": "string" },
+        "platforms": { "type": "array", "items": { "type": "string" } },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "published", "failed"] },
+        "mediaUrls": { "type": "array", "items": { "type": "string" } },
+        "aiGenerated": { "type": "boolean" }
+      },
+      "required": ["tenantId", "content", "status"]
+    },
+    "leads": {
+      "title": "Lead",
+      "description": "A potential client or deal.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "proposal", "negotiation", "won", "lost"] },
+        "value": { "type": "number" },
+        "source": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenantId", "name", "status"]
+    },
+    "solar_projects": {
+      "title": "Solar Project",
+      "description": "Specific details for a solar installation.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "calculatorData": { "type": "object" },
+        "energyAnalytics": { "type": "object" },
+        "maintenanceSchedule": { "type": "array" },
+        "installationStatus": { "type": "string" }
+      },
+      "required": ["projectId", "tenantId"]
+    },
+    "compliance_applications": {
+      "title": "Compliance Application",
+      "description": "NAFDAC or other regulatory applications.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "submitted", "review", "approved", "rejected"] },
+        "documents": { "type": "array", "items": { "type": "object" } },
+        "workflowHistory": { "type": "array" }
+      },
+      "required": ["tenantId", "clientId", "status"]
+    },
+    "invoices": {
+      "title": "Invoice",
+      "description": "An invoice generated for a client.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "paid", "overdue", "cancelled"] },
+        "dueDate": { "type": "string", "format": "date" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "quantity": { "type": "number" },
+              "rate": { "type": "number" },
+              "amount": { "type": "number" }
+            }
+          }
+        },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenantId", "clientId", "amount", "status"]
+    },
+    "expenses": {
+      "title": "Expense",
+      "description": "A business expense recorded for a project.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "recordedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenantId", "projectId", "amount", "category"]
+    },
+    "schedule_events": {
+      "title": "Schedule Event",
+      "description": "A calendar event or scheduled task.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["task", "milestone", "meeting", "other"] },
+        "projectId": { "type": "string" },
+        "assignedTo": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenantId", "title", "start", "end", "type"]
+    },
+    "notifications": {
+      "title": "Notification",
+      "description": "A real-time alert for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "success", "warning", "error"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read"]
+    },
+    "audit_logs": {
+      "title": "Audit Log",
+      "description": "A record of a user action for security and compliance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "metadata": { "type": "object" },
+        "tenantId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "timestamp"]
+    },
+    "roles": {
+      "title": "Role",
+      "description": "A set of permissions for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "permissions": { "type": "array", "items": { "type": "string" } },
+        "tenantId": { "type": "string" }
+      },
+      "required": ["name", "permissions"]
+    },
+    "project_templates": {
+      "title": "Project Template",
+      "description": "A template for creating new projects with predefined tasks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "tasks": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          } 
+        },
+        "tenantId": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "tickets": {
+      "title": "Support Ticket",
+      "description": "A customer support request.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "category": { "type": "string", "enum": ["technical", "billing", "feature_request", "other"] },
+        "assignedTo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenantId", "userId", "subject", "status", "priority"]
+    },
+    "ticket_comments": {
+      "title": "Ticket Comment",
+      "description": "A message or update on a support ticket.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string" },
+        "userId": { "type": "string" },
+        "message": { "type": "string" },
+        "attachments": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "userId", "message"]
+    },
+    "emails": {
+      "title": "Email Log",
+      "description": "A record of an email sent or queued to be sent.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "userId": { "type": "string", "description": "Recipient user ID if applicable." },
+        "to": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "status": { "type": "string", "enum": ["queued", "sent", "failed"] },
+        "type": { "type": "string", "description": "e.g., 'invoice', 'ticket_update', 'welcome'" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["to", "subject", "body", "status"]
+    }
+  },
+  "firestore": {
+    "/tenants/{tenantId}": { "schema": "tenants", "description": "Tenant configuration." },
+    "/users/{userId}": { "schema": "users", "description": "User profiles." },
+    "/projects/{projectId}": { "schema": "projects", "description": "Project data." },
+    "/tasks/{taskId}": { "schema": "tasks", "description": "Project tasks." },
+    "/social_posts/{postId}": { "schema": "social_posts", "description": "Social media posts." },
+    "/leads/{leadId}": { "schema": "leads", "description": "CRM leads." },
+    "/solar_projects/{solarId}": { "schema": "solar_projects", "description": "Solar specific data." },
+    "/compliance_applications/{appId}": { "schema": "compliance_applications", "description": "Compliance workflow." },
+    "/invoices/{invoiceId}": { "schema": "invoices", "description": "Invoice records." },
+    "/expenses/{expenseId}": { "schema": "expenses", "description": "Project expenses." },
+    "/schedule_events/{eventId}": { "schema": "schedule_events", "description": "Calendar events." },
+    "/notifications/{notificationId}": { "schema": "notifications", "description": "User notifications." },
+    "/audit_logs/{logId}": { "schema": "audit_logs", "description": "System audit logs." },
+    "/roles/{roleId}": { "schema": "roles", "description": "Custom roles." },
+    "/project_templates/{templateId}": { "schema": "project_templates", "description": "Project templates." },
+    "/tickets/{ticketId}": { "schema": "tickets", "description": "Support tickets." },
+    "/ticket_comments/{commentId}": { "schema": "ticket_comments", "description": "Ticket conversation." },
+    "/emails/{emailId}": { "schema": "emails", "description": "Email logs and queue." }
+  }
+}
